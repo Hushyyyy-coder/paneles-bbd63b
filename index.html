@@ -41,6 +41,8 @@ async function load(n) {
     $('#upd').textContent = 'Actualizado ' + ago(d.t);
   } catch (e) { $('#upd').textContent = e.message; $('#fr').srcdoc = ''; }
 }
+setInterval(() => { if (pass && !document.hidden) load(cur); }, 120e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && pass) load(cur); });
 function showLogin(msg) { $('#app').hidden = true; $('#login').hidden = false; $('#err').textContent = msg || ''; }
 async function enter() { pass = $('#pw').value.trim(); if (!pass) return; localStorage.setItem('pn_k', pass); $('#login').hidden = true; $('#app').hidden = false; load(cur); }
 $('#go').onclick = enter; $('#pw').onkeydown = e => { if (e.key === 'Enter') enter(); };
