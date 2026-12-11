@@ -15,13 +15,13 @@ iframe{border:0;width:100%;display:block;background:#0d1117}
 #login button,#rf{padding:12px 18px;font-size:16px;border-radius:8px;border:0;background:#7a3fd1;color:#fff}
 #rf{padding:4px 10px;font-size:12px;background:#30363d}
 #live{position:sticky;top:calc(env(safe-area-inset-top) + 58px);z-index:2;background:#0d1117;border-bottom:1px solid #30363d;padding:8px 10px}
-#lv-btc{display:flex;align-items:baseline;gap:10px;font-size:13px;color:#8b949e}#lv-btc b{font-size:24px;color:#e6edf3;font-variant-numeric:tabular-nums}
-#lv-row{display:flex;gap:14px;overflow-x:auto;font-size:13px;margin-top:4px;white-space:nowrap;-webkit-overflow-scrolling:touch;font-variant-numeric:tabular-nums}
+#lv-btc{display:flex;align-items:baseline;gap:8px;font-size:13px;color:#8b949e;white-space:nowrap}#lv-t{font-size:11px}#lv-btc b{font-size:24px;color:#e6edf3;font-variant-numeric:tabular-nums}
+#lv-row{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 8px;font-size:12px;margin-top:5px;white-space:nowrap;font-variant-numeric:tabular-nums}#lv-row span{overflow:hidden;text-overflow:ellipsis}
 .up{color:#3fb950}.dn{color:#f85149}
 </style></head><body>
 <div id="login" hidden><h2>Paneles</h2><p style="color:#8b949e">Introduce la clave de tus paneles. Se guarda en este móvil.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Clave"><button id="go">Entrar</button><p id="err" style="color:#f85149"></p></div>
 <div id="app" hidden><nav><button data-n="cowen">Cowen</button><button data-n="correlacionados">Correlacionados</button><button data-n="ciclos">Ciclos</button></nav>
-<div id="live"><div id="lv-btc"><span>Bitcoin</span><b id="lv-p">…</b><span id="lv-c"></span><span id="lv-t" style="margin-left:auto"></span></div><div id="lv-row"></div></div>
+<div id="live"><div id="lv-btc"><span>BTC</span><b id="lv-p">…</b><span id="lv-c"></span><span id="lv-t" style="margin-left:auto"></span></div><div id="lv-row"></div></div>
 <div id="info"><span id="upd">Cargando…</span><button id="rf">Actualizar</button></div><iframe id="fr" title="Panel"></iframe></div>
 <script>
 const RAW = 'https://raw.githubusercontent.com/Hushyyyy-coder/paneles-bbd63b/';
@@ -61,8 +61,8 @@ async function live() {
     try {
       const r = await fetch(h + q, { cache: 'no-store' }); if (!r.ok) throw new Error(r.status);
       const a = await r.json(), m = Object.fromEntries(a.map(x => [x.symbol.replace('USDT', ''), x])), b = m.BTC; if (!b) throw new Error('sin BTC');
-      $('#lv-p').textContent = fp(+b.lastPrice) + ' $'; $('#lv-c').innerHTML = fc(+b.priceChangePercent) + ' en 24 h';
-      $('#lv-t').textContent = 'en vivo ' + new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      $('#lv-p').textContent = fp(+b.lastPrice) + ' $'; $('#lv-c').innerHTML = fc(+b.priceChangePercent) + ' 24 h';
+      $('#lv-t').textContent = 'vivo ' + new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
       $('#lv-row').innerHTML = LV.slice(1).filter(s => m[s]).map(s => `<span><b>${s}</b> ${fp(+m[s].lastPrice)} ${fc(+m[s].priceChangePercent)}</span>`).join('');
       lvFail = 0; return;
     } catch (e) { }
