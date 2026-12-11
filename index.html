@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Paneles"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex,nofollow"><title>Paneles</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0d1117;color:#e6edf3;font-family:-apple-system,system-ui,sans-serif}
+nav{position:sticky;top:0;z-index:2;display:flex;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 8px 8px;background:#161b22;border-bottom:1px solid #30363d}
+nav button{flex:1;padding:10px 4px;border:1px solid #30363d;border-radius:8px;background:#0d1117;color:#e6edf3;font-size:14px}
+nav button.on{background:#7a3fd1;border-color:#7a3fd1}
+#info{font-size:12px;color:#8b949e;padding:6px 10px;display:flex;justify-content:space-between}
+iframe{border:0;width:100%;display:block;background:#0d1117}
+#login{max-width:360px;margin:18vh auto;padding:20px;text-align:center}
+#login input{width:100%;padding:12px;font-size:17px;border-radius:8px;border:1px solid #30363d;background:#161b22;color:#e6edf3;margin:14px 0}
+#login button,#rf{padding:12px 18px;font-size:16px;border-radius:8px;border:0;background:#7a3fd1;color:#fff}
+#rf{padding:4px 10px;font-size:12px;background:#30363d}
+</style></head><body>
+<div id="login" hidden><h2>Paneles</h2><p style="color:#8b949e">Introduce la clave de tus paneles. Se guarda en este móvil.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Clave"><button id="go">Entrar</button><p id="err" style="color:#f85149"></p></div>
+<div id="app" hidden><nav><button data-n="cowen">Cowen</button><button data-n="correlacionados">Correlacionados</button><button data-n="ciclos">Ciclos</button></nav>
+<div id="info"><span id="upd">Cargando…</span><button id="rf">Actualizar</button></div><iframe id="fr" title="Panel"></iframe></div>
+<script>
+const RAW = 'https://raw.githubusercontent.com/Hushyyyy-coder/paneles-bbd63b/';
+const $ = s => document.querySelector(s), b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+let pass = localStorage.getItem('pn_k') || '', cur = (location.hash || '#cowen').slice(1);
+async function decrypt(d, p) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(p), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64(d.s), iterations: 200000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(d.iv) }, key, b64(d.ct)));
+}
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'ahora mismo' : m < 60 ? 'hace ' + m + ' min' : m < 1440 ? 'hace ' + Math.round(m / 60) + ' h' : 'hace ' + Math.round(m / 1440) + ' días'; };
+async function load(n) {
+  cur = n; history.replaceState(null, '', '#' + n);
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.n === n));
+  $('#upd').textContent = 'Cargando…';
+  try {
+    const r = await fetch(RAW + 'datos-' + n + '/' + n + '.json?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status === 404 ? 'Este panel aún no ha subido datos. Ábrelo en el ordenador.' : 'Error ' + r.status);
+    const d = await r.json(); let html;
+    try { html = await decrypt(d, pass); } catch (e) { localStorage.removeItem('pn_k'); pass = ''; return showLogin('Clave incorrecta.'); }
+    const fr = $('#fr'); fr.srcdoc = html; fr.onload = () => { try { fr.style.height = fr.contentDocument.documentElement.scrollHeight + 'px'; } catch (e) { fr.style.height = '90vh'; } };
+    $('#upd').textContent = 'Actualizado ' + ago(d.t);
+  } catch (e) { $('#upd').textContent = e.message; $('#fr').srcdoc = ''; }
+}
+function showLogin(msg) { $('#app').hidden = true; $('#login').hidden = false; $('#err').textContent = msg || ''; }
+async function enter() { pass = $('#pw').value.trim(); if (!pass) return; localStorage.setItem('pn_k', pass); $('#login').hidden = true; $('#app').hidden = false; load(cur); }
+$('#go').onclick = enter; $('#pw').onkeydown = e => { if (e.key === 'Enter') enter(); };
+document.querySelector('nav').onclick = e => { const n = e.target.dataset && e.target.dataset.n; if (n) load(n); };
+$('#rf').onclick = () => load(cur);
+window.onhashchange = () => { const n = location.hash.slice(1); if (n && n !== cur) load(n); };
+if (pass) { $('#app').hidden = false; load(['cowen', 'correlacionados', 'ciclos'].includes(cur) ? cur : 'cowen'); } else showLogin();
+</script></body></html>
