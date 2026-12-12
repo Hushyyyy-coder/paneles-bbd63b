@@ -52,7 +52,7 @@ async function load(n) {
 setInterval(() => { if (pass && !document.hidden) load(cur); }, 120e3);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && pass) load(cur); });
 // precio en tiempo real, pedido directamente a Binance desde el móvil
-const LV = ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'TAO', 'NEAR', 'LINK', 'AVAX', 'SUI', 'DOGE', 'ZEC'];
+const LV = ['BTC', 'ETH', 'SOL', 'XRP', 'BNB', 'TAO', 'NEAR', 'LINK', 'AVAX', 'SUI', 'DOGE', 'ZEC', 'HYPE'];
 const LVH = ['https://data-api.binance.vision', 'https://api.binance.com'];
 const fp = v => v >= 1000 ? v.toLocaleString('es-ES', { maximumFractionDigits: 0 }) : v >= 1 ? v.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toLocaleString('es-ES', { maximumSignificantDigits: 4 });
 const fc = v => `<span class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '+' : ''}${v.toLocaleString('es-ES', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %</span>`;
